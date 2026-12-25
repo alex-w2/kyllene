@@ -3,6 +3,7 @@ package dev.hermeskotlin.ui.chat
 import dev.hermeskotlin.ui.gateways.savedLabel
 import dev.hermeskotlin.ui.PlatformBackHandler
 import dev.hermeskotlin.ui.ReleaseFocusWhenKeyboardPutAway
+import dev.hermeskotlin.ui.rememberHideKeyboardAfterSend
 import dev.hermeskotlin.ui.enterSends
 import dev.hermeskotlin.ui.Shortcut
 import dev.hermeskotlin.ui.ShortcutHandler
@@ -4759,6 +4760,11 @@ private fun Composer(
     // Up and Down through this chat's earlier prompts, from the desktop's keyboard.
     val recall = remember(state.storedSessionId) { PromptRecall() }
     ReleaseFocusWhenKeyboardPutAway(focused)
+    val hideKeyboard = rememberHideKeyboardAfterSend()
+    val send = { mode: RunningSend? ->
+        actions.send(mode)
+        hideKeyboard()
+    }
     // How open the composer stands, 1 open to 0 folded to a line. It tracks the scroll as it goes, and springs
     // across when a tap, the keyboard or a draft holds it open or lets go.
     val open = remember { Animatable(1f) }
@@ -4857,20 +4863,20 @@ private fun Composer(
                         if (state.running && hasText && !editing && !editingQueued) {
                             if (command) {
                                 // A command runs at once; there's nothing to choose.
-                                Snug { SendButton(SendIcon.Send, onClick = { actions.send() }, enabled = connected) }
+                                Snug { SendButton(SendIcon.Send, onClick = { send(null) }, enabled = connected) }
                             } else {
                                 RunningSendSegments(
                                     mode = runningMode,
                                     attachments = attachments.isNotEmpty(),
                                     enabled = connected,
-                                    onSend = actions::send,
+                                    onSend = send,
                                 )
                             }
                         } else {
                             // While a task runs this only waits: nothing typed yet, or an edit, which goes once it ends.
                             // A queued prompt's edit goes at once: it changes the prompt where it waits.
                             Snug {
-                                SendButton(SendIcon.Send, onClick = { actions.send() }, enabled = connected && hasText && (!state.running || editingQueued))
+                                SendButton(SendIcon.Send, onClick = { send(null) }, enabled = connected && hasText && (!state.running || editingQueued))
                             }
                         }
                     }

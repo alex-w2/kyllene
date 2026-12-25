@@ -24,6 +24,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import dev.hermeskotlin.core.settings.AppSettings
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -101,14 +102,54 @@ class KeyboardFocusTest {
         assertEquals(false, readHardwareKeyboard(Configuration.KEYBOARD_QWERTY, Configuration.HARDKEYBOARDHIDDEN_YES))
     }
 
-    private fun readHardwareKeyboard(keyboard: Int, hidden: Int): Boolean? {
-        val configuration = Configuration(RuntimeEnvironment.getApplication().resources.configuration).apply {
+    @Test
+    fun sendingKeepsTheFocusByDefault() {
+        send(AppSettings())
+
+        composeRule.onNodeWithTag(FIELD).assertIsFocused()
+    }
+
+    @Test
+    fun sendingLetsGoOfTheFocusWithTheSettingOn() {
+        send(AppSettings(hideKeyboardAfterSend = true))
+
+        composeRule.onNodeWithTag(FIELD).assertIsNotFocused()
+    }
+
+    @Test
+    fun sendingKeepsTheFocusWithAHardwareKeyboard() {
+        send(AppSettings(hideKeyboardAfterSend = true), Configuration.KEYBOARD_QWERTY, Configuration.HARDKEYBOARDHIDDEN_NO)
+
+        composeRule.onNodeWithTag(FIELD).assertIsFocused()
+    }
+
+    /** Focuses a field, then does what a composer does once it has sent. */
+    private fun send(settings: AppSettings, keyboard: Int = Configuration.KEYBOARD_NOKEYS, hidden: Int = Configuration.HARDKEYBOARDHIDDEN_YES) {
+        var sent = {}
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAppSettings provides settings, LocalConfiguration provides configuration(keyboard, hidden)) {
+                Column {
+                    // Takes the cleared focus, as in putKeyboardAway.
+                    Box(Modifier.size(1.dp).focusable())
+                    BasicTextField(rememberTextFieldState(), Modifier.testTag(FIELD))
+                }
+                sent = rememberHideKeyboardAfterSend()
+            }
+        }
+        composeRule.onNodeWithTag(FIELD).performClick().assertIsFocused()
+        composeRule.runOnIdle { sent() }
+    }
+
+    private fun configuration(keyboard: Int, hidden: Int) =
+        Configuration(RuntimeEnvironment.getApplication().resources.configuration).apply {
             this.keyboard = keyboard
             hardKeyboardHidden = hidden
         }
+
+    private fun readHardwareKeyboard(keyboard: Int, hidden: Int): Boolean? {
         var attached: Boolean? = null
         composeRule.setContent {
-            CompositionLocalProvider(LocalConfiguration provides configuration) { attached = hardwareKeyboard }
+            CompositionLocalProvider(LocalConfiguration provides configuration(keyboard, hidden)) { attached = hardwareKeyboard }
         }
         composeRule.waitForIdle()
         return attached

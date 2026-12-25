@@ -127,6 +127,7 @@ uses. The protocol itself is described in [hermes-protocol-research.md](hermes-p
 - [x] Chat options (⋮ beside new chat) for the open chat: rename, pin, export as Markdown, copy session ID, archive, delete
 - [x] Floating see-through composer over the conversation; putting the on-screen keyboard away lets go of its focus, except while a hardware keyboard is attached, as some on-screen keyboards hide on its first key (#472)
 - [x] Ctrl+Enter on a hardware keyboard sends from the phone's chat composer, with the word still being typed; Enter still starts a line (#482)
+- [x] Settings → Chat → Hide keyboard after sending puts the phone's on-screen keyboard away once a message goes out, in chats, Bot Chats and rooms (off by default); it stays as it is while a hardware keyboard is attached
 - [x] Settings → Accessibility → Opaque composer gives the chat composer a solid background when enabled (off by default), from the Disconnected banner and plan down to the composer, with no transcript showing between them
 - [x] On the phone, the jump button, New reply and the Disconnected banner blur the transcript and wallpaper just around them; the Disconnected banner sits just above the composer, and the top bar's status steps aside while it shows
 - [x] Reading back stays put while a reply streams below; the jump arrow then reads "New reply" once reply text arrives (not while it only thinks or runs tools)

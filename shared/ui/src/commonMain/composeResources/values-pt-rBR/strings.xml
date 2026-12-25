@@ -124,6 +124,8 @@
     <string name="settings_suggestions_failed">O Next Prompt não foi instalado: %1$s</string>
     <string name="settings_suggestions_outdated">O Gateway tem o Next Prompt %1$s. Um Gateway com vários perfis precisa da %2$s ou mais recente; atualize em Plugins no painel.</string>
     <string name="settings_suggestions_install_row">Instalar o Next Prompt no Gateway</string>
+    <string name="settings_hide_keyboard_after_send">Ocultar o teclado após enviar</string>
+    <string name="settings_hide_keyboard_after_send_detail">Fecha o teclado quando você envia uma mensagem.</string>
     <string name="settings_dictation">Ditado</string>
     <string name="settings_dictation_detail">Um microfone na caixa de texto para falar em vez de digitar. Desativado, o nome do modelo ganha espaço.</string>
     <string name="settings_dictate_with">Ditar com</string>

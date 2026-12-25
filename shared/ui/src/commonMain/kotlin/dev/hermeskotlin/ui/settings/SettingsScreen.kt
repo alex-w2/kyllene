@@ -856,6 +856,16 @@ internal fun SettingsView(
                         Divider()
                         ActionRow(stringResource(Res.string.common_check_again), Lucide.RefreshCw, onClick = onCheckSuggestions)
                     }
+                    if (!isDesktop) {
+                        Divider()
+                        SwitchRow(
+                            title = stringResource(Res.string.settings_hide_keyboard_after_send),
+                            detail = stringResource(Res.string.settings_hide_keyboard_after_send_detail),
+                            checked = settings.hideKeyboardAfterSend,
+                            onCheckedChange = { on -> onUpdate { it.copy(hideKeyboardAfterSend = on) } },
+                            icon = Lucide.Keyboard,
+                        )
+                    }
                 }
 
                 if (hasVoice) Section(stringResource(Res.string.settings_section_voice)) {

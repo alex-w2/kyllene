@@ -125,6 +125,7 @@ import dev.hermeskotlin.ui.LocalFocusHeld
 import dev.hermeskotlin.ui.Shortcut
 import dev.hermeskotlin.ui.ShortcutHandler
 import dev.hermeskotlin.ui.isDesktop
+import dev.hermeskotlin.ui.rememberHideKeyboardAfterSend
 import com.composables.icons.lucide.Paperclip
 import dev.hermeskotlin.core.chat.linkFileUris
 import dev.hermeskotlin.core.gateway.GatewayUrl
@@ -628,6 +629,11 @@ private fun RoomComposer(room: OpenRoom, viewModel: RoomActions, mentions: RoomM
     val shape = RoundedCornerShape(Theme[radii][radiusLarge])
     var focused by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
+    val hideKeyboard = rememberHideKeyboardAfterSend()
+    val send = {
+        viewModel.send()
+        hideKeyboard()
+    }
     // The desktop's keys, as the chat's composer has them: an opened room takes the keyboard unless something else
     // holds it, Ctrl+L comes back to it, and typing or a paste with nothing focused lands in it.
     val focusHeld = LocalFocusHeld.current
@@ -733,10 +739,10 @@ private fun RoomComposer(room: OpenRoom, viewModel: RoomActions, mentions: RoomM
                 modifier = Modifier.weight(1f).padding(start = 4.dp, end = 8.dp),
             )
             if (room.working) {
-                if (hasText) SendButton(SendIcon.Send, onClick = viewModel::send, enabled = !room.sending)
+                if (hasText) SendButton(SendIcon.Send, onClick = send, enabled = !room.sending)
                 SendButton(SendIcon.Stop, onClick = viewModel::stop, enabled = true)
             } else {
-                SendButton(SendIcon.Send, onClick = viewModel::send, enabled = hasText && !room.sending)
+                SendButton(SendIcon.Send, onClick = send, enabled = hasText && !room.sending)
             }
         }
     }
